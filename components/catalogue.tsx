@@ -7,8 +7,7 @@ import { useState } from "react"
 import { ProductModal } from "./ProductModal" // Assuming ProductModal is in a separate file
 
 // Define the Seller's WhatsApp Number (with country code, no symbols)
-// const SELLER_WHATSAPP_NUMBER = "919022090922"
-const SELLER_WHATSAPP_NUMBER = "918779121940"
+const SELLER_WHATSAPP_NUMBER = "919022090922"
 
 // --- 1. DATA STRUCTURES ---
 
