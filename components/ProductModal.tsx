@@ -4,27 +4,27 @@ import Image from "next/image"
 import type React from "react"
 import { useState } from "react"
 
-// Define the Seller's WhatsApp Number (with country code, no symbols)
-const SELLER_WHATSAPP_NUMBER = "919022090922"
 
-// --- 1. DATA STRUCTURES (Categories Removed) ---
 
 interface CatalogueProduct {
     id: number
     name: string
     description: string
     basePrice: number // Now the final price
-    // category field is removed
     src: string // Main image for the catalogue grid
     modalImages: string[] // Array of images for the modal gallery
 }
 
-// --- 2. MODAL COMPONENT (WITH IMAGE SLIDER/CAROUSEL) ---
-
 interface ProductModalProps {
     product: CatalogueProduct
     onClose: () => void
-    onOrder: (product: CatalogueProduct, finalPrice: number) => void
+    // UPDATED: Now accepts the selected image URL and customization text
+    onOrder: (
+        product: CatalogueProduct, 
+        finalPrice: number, 
+        selectedImageUrl: string, 
+        customizationText: string
+    ) => void
 }
 
 export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose, onOrder }) => {
@@ -32,9 +32,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose, on
     // Combine main image and modal images for the gallery
     const allImages = [product.src, ...product.modalImages]
     const [currentImageIndex, setCurrentImageIndex] = useState(0)
+    // NEW STATE: To capture user customization request
+    const [customizationText, setCustomizationText] = useState('')
 
     // The final price is simply the base price
     const finalPrice = product.basePrice 
+    
+    // Get the currently selected image URL
+    const selectedImageUrl = allImages[currentImageIndex]
 
     const nextImage = () => {
         setCurrentImageIndex((prevIndex) => (prevIndex + 1) % allImages.length)
@@ -42,6 +47,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose, on
 
     const prevImage = () => {
         setCurrentImageIndex((prevIndex) => (prevIndex - 1 + allImages.length) % allImages.length)
+    }
+
+    // NEW HANDLER: Calls the parent's onOrder with all necessary data
+    const handleOrder = () => {
+        onOrder(product, finalPrice, selectedImageUrl, customizationText)
     }
 
     return (
@@ -77,16 +87,15 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose, on
                                 <Image
                                     width={500}
                                     height={320}
-                                    // The main image in the slider view
-                                    src={allImages[currentImageIndex]}
+                                    // Uses the selected image URL
+                                    src={selectedImageUrl}
                                     alt={`${product.name} - View ${currentImageIndex + 1}`}
-                                    // object-contain is better for displaying photos in full
                                     className="w-full h-full object-contain transition-opacity duration-300"
-                                    priority={true} // Prioritize loading the modal image
+                                    priority={true}
                                 />
                             </div>
 
-                            {/* Navigation Buttons (visible only on hover/large screens, but always functional) */}
+                            {/* Navigation Buttons */}
                             {allImages.length > 1 && (
                                 <>
                                     <button
@@ -123,29 +132,53 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose, on
                             )}
                         </div>
 
-                        {/* Thumbnails (for quick jump) - Keep this for excellent UX */}
-                        <div className="flex justify-start gap-2 overflow-x-auto p-1 scrollbar-thin scrollbar-thumb-stone-300 scrollbar-track-stone-100">
-                            {allImages.map((imageSrc, index) => (
-                                <button
-                                    key={index}
-                                    onClick={() => setCurrentImageIndex(index)}
-                                    className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-md overflow-hidden border-2 transition-all duration-200 ${
-                                        currentImageIndex === index ? 'border-amber-600 shadow-lg' : 'border-stone-200 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <Image
-                                        width={80}
-                                        height={80}
-                                        src={imageSrc}
-                                        alt={`Thumbnail ${index + 1}`}
-                                        className="w-full h-full object-cover"
-                                    />
-                                </button>
-                            ))}
-                        </div>
+                        {/* Thumbnails */}
+                        {allImages.length > 1 && (
+                            <div className="flex justify-start gap-2 overflow-x-auto p-1 scrollbar-thin scrollbar-thumb-stone-300 scrollbar-track-stone-100">
+                                {allImages.map((imageSrc, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => setCurrentImageIndex(index)}
+                                        className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-md overflow-hidden border-2 transition-all duration-200 ${
+                                            currentImageIndex === index ? 'border-amber-600 shadow-lg' : 'border-stone-200 opacity-70 hover:opacity-100'
+                                        }`}
+                                    >
+                                        <Image
+                                            width={80}
+                                            height={80}
+                                            src={imageSrc}
+                                            alt={`Thumbnail ${index + 1}`}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    
+                    {/* Product Description */}
+                    <div className="mb-6">
+                        <h4 className="text-lg font-semibold text-stone-800 mb-2">Description:</h4>
+                        <p className="text-stone-600 border-b pb-4">{product.description}</p>
                     </div>
 
-                   
+                    {/* NEW: Customization Input */}
+                    <div className="mb-6">
+                        <label htmlFor="customization" className="block text-lg font-semibold text-stone-800 mb-2">
+                            Need Customization? (Optional) 📝
+                        </label>
+                        <textarea
+                            id="customization"
+                            value={customizationText}
+                            onChange={(e) => setCustomizationText(e.target.value)}
+                            rows={3}
+                            placeholder="e.g., I want this product in blue color, or I need the name 'Sneha' engraved."
+                            className="w-full p-3 border border-stone-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition-all duration-150 resize-none text-stone-700"
+                        />
+                        <p className="text-sm text-stone-500 mt-1">
+                            Your customization request will be sent to the seller via WhatsApp.
+                        </p>
+                    </div>
 
                     {/* Final Order Button - Sticky bottom for mobile UX */}
                     <div className="border-t pt-4 flex justify-between items-center sticky bottom-0 bg-white z-10">
@@ -154,7 +187,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose, on
                         </span>
                         <button
                             type="button"
-                            onClick={() => onOrder(product, finalPrice)}
+                            onClick={handleOrder} // Use the new combined handler
                             className="px-6 py-3 bg-green-500 text-white rounded-xl text-lg font-semibold transition-all duration-200 hover:bg-green-600 flex items-center gap-2 shadow-lg shadow-green-300/50"
                         >
                             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

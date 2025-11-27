@@ -454,15 +454,21 @@ export default function Catalogue(): React.ReactElement {
         setIsModalOpen(true)
     }
 
-    // WHATSAPP HANDLER
+    // ⭐ UPDATED WHATSAPP HANDLER
     const handleWhatsAppOrder = (
         product: CatalogueProduct,
-        finalPrice: number
+        finalPrice: number,
+        selectedImageUrl: string, 
+        customizationText: string 
     ): void => {
         // Hide the modal immediately
         setIsModalOpen(false)
 
-        // Create the detailed order message for the seller
+        // Conditional message part for customization
+        const customizationMessage = customizationText 
+            ? `\n*Customization Request:* ${customizationText}`
+            : "\n*Customization Request:* None specified."
+            
         const message = `
 *--- NEW ORDER REQUEST ---*
 Hello! I'd like to place an order for the following item:
@@ -470,7 +476,8 @@ Hello! I'd like to place an order for the following item:
 *Product Name:* ${product.name}
 *Price:* Rs.${finalPrice}
 
-*Product Image URL:* [Link to Image](${window.location.origin}${product.src})
+*Selected Variant Image URL:* ${window.location.origin}${selectedImageUrl} 
+${customizationMessage}
 
 Please confirm the order and shipping address. Thank you!
 `
@@ -484,12 +491,10 @@ Please confirm the order and shipping address. Thank you!
     }
 
     return (
-        // Changed background to a subtle grey pattern (using a Tailwind class often available in projects)
-        // If 'bg-dot-pattern' isn't available, stick to 'bg-neutral-50'
         <section className="py-16 md:py-24 px-4 sm:px-6 bg-neutral-50 min-h-screen">
             <div className="max-w-7xl mx-auto">
                 
-                {/* 🛒 Refined Header */}
+               
                 <div className="text-center mb-16 md:mb-20 animate-in fade-in duration-700">
                     <p className="text-xl text-amber-600 font-semibold mb-2">
                         Gifts & Custom Goods
@@ -553,7 +558,6 @@ Please confirm the order and shipping address. Thank you!
                                     {/* Button - Made slightly more engaging */}
                                     <button
                                         type="button"
-                                        // The action remains the same, but the UI is enhanced
                                         onClick={(e) => {
                                             e.stopPropagation() // Prevent the card click handler from firing too
                                             handleOrderClick(product)
@@ -575,7 +579,8 @@ Please confirm the order and shipping address. Thank you!
                 <ProductModal
                     product={selectedProduct}
                     onClose={() => setIsModalOpen(false)}
-                    onOrder={handleWhatsAppOrder}
+                    // ⭐ UPDATED: Pass the handler with the new signature
+                    onOrder={handleWhatsAppOrder} 
                 />
             )}
         </section>
